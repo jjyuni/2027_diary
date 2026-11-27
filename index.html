@@ -89,7 +89,7 @@ textarea{width:100%;height:262px;font:inherit;font-size:20px;color:var(--ink);bo
   <div class="page">
     <div class="top">
       <button class="nav" id="prev" aria-label="이전 달">◀</button>
-      <h1><small>2027년</small><span id="mt"></span></h1>
+      <h1><small id="yr">2027년</small><span id="mt"></span></h1>
       <button class="nav" id="next" aria-label="다음 달">▶</button>
     </div>
     <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
@@ -150,25 +150,27 @@ function pad(n){return n<10?"0"+n:""+n;}
 function moodOf(id){for(var i=0;i<MOODS.length;i++){if(MOODS[i].id===id)return MOODS[i];}return null;}
 function blank(){return {mood:null,todos:[{t:"",d:false},{t:"",d:false},{t:"",d:false}],text:"",thanks:["","",""],photo:null};}
 
-var month=0,cur=null;
+var year=2026,month=10,cur=null;
 var now=new Date();
-if(now.getFullYear()===2027){month=now.getMonth();}
+var ny=now.getFullYear(),nm=now.getMonth();
+if((ny===2026&&nm>=10)||ny===2027){year=ny;month=nm;}
 
 function renderCal(){
+  document.getElementById("yr").textContent=year+"년";
   document.getElementById("mt").textContent=(month+1)+"월";
-  document.getElementById("prev").disabled=month===0;
-  document.getElementById("next").disabled=month===11;
+  document.getElementById("prev").disabled=(year===2026&&month===10);
+  document.getElementById("next").disabled=(year===2027&&month===11);
   var g=document.getElementById("grid");g.innerHTML="";
-  var first=new Date(2027,month,1).getDay();
-  var days=new Date(2027,month+1,0).getDate();
+  var first=new Date(year,month,1).getDay();
+  var days=new Date(year,month+1,0).getDate();
   for(var i=0;i<first;i++){var e=document.createElement("div");e.className="cell empty";g.appendChild(e);}
   for(var d=1;d<=days;d++){
-    var key="2027-"+pad(month+1)+"-"+pad(d);
+    var key=year+"-"+pad(month+1)+"-"+pad(d);
     var en=data[key];
     var b=document.createElement("button");
     b.className="cell";
     if((first+d-1)%7===0)b.className+=" sun";
-    if(now.getFullYear()===2027&&now.getMonth()===month&&now.getDate()===d)b.className+=" today";
+    if(now.getFullYear()===year&&now.getMonth()===month&&now.getDate()===d)b.className+=" today";
     var m=en&&moodOf(en.mood);
     var mk="";
     if(en){
@@ -188,7 +190,7 @@ function renderCal(){
 
 function renderHabits(){
   var box=document.getElementById("hab");
-  var days=new Date(2027,month+1,0).getDate();
+  var days=new Date(year,month+1,0).getDate();
   if(!habits.length){box.innerHTML='<p class="empty-msg">해빗을 추가해 보세요. 예: 물 2L 마시기, 10분 걷기</p>';return;}
   var h='<table class="ht"><thead><tr><th class="hn"></th>';
   for(var d=1;d<=days;d++)h+="<th>"+d+"</th>";
@@ -196,7 +198,7 @@ function renderHabits(){
   habits.forEach(function(hb,i){
     h+='<tr><th class="hn"><button class="hx" data-x="'+i+'" aria-label="해빗 삭제">✕</button>'+esc(hb.n)+"</th>";
     for(var d=1;d<=days;d++){
-      var key="2027-"+pad(month+1)+"-"+pad(d),on=hb.d[key];
+      var key=year+"-"+pad(month+1)+"-"+pad(d),on=hb.d[key];
       h+='<td><button class="hc'+(on?" on":"")+'" data-i="'+i+'" data-k="'+key+'">'+(on?"O":"")+"</button></td>";
     }
     h+="</tr>";
@@ -232,8 +234,8 @@ function openDay(key,d){
   var en=data[key];
   if(!en.thanks)en.thanks=["","",""];
   if(en.photo===undefined)en.photo=null;
-  var wd=["일","월","화","수","목","금","토"][new Date(2027,month,d).getDay()];
-  document.getElementById("dt").textContent="2027년 "+(month+1)+"월 "+d+"일 ("+wd+")";
+  var wd=["일","월","화","수","목","금","토"][new Date(year,month,d).getDay()];
+  document.getElementById("dt").textContent=year+"년 "+(month+1)+"월 "+d+"일 ("+wd+")";
   document.getElementById("sv").textContent="";
   renderMoods();renderTodos();renderThanks();renderPhoto();
   document.getElementById("tx").value=en.text;
@@ -306,8 +308,8 @@ document.getElementById("clr").onclick=function(){
   if(confirm("이 날의 기록을 모두 지울까요?")){delete data[cur];persist();document.getElementById("ov").className="overlay";cur=null;renderCal();}
 };
 document.getElementById("ov").onclick=function(e){if(e.target===this&&cur)closeSheet();};
-document.getElementById("prev").onclick=function(){if(month>0){month--;renderCal();}};
-document.getElementById("next").onclick=function(){if(month<11){month++;renderCal();}};
+document.getElementById("prev").onclick=function(){if(!(year===2026&&month===10)){month--;if(month<0){month=11;year--;}renderCal();}};
+document.getElementById("next").onclick=function(){if(!(year===2027&&month===11)){month++;if(month>11){month=0;year++;}renderCal();}};
 renderLegend();renderCal();
 </script>
 </body>
