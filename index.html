@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 종이 다이어리</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#d9cdb8; --paper:#fbf4e2; --ink:#4a3b2c; --line:#e3d6b8; --soft:#8a7860;
+  --m5:#ff8fb5; --m4:#ffd54a; --m3:#8fd36b; --m2:#74b9f0; --m1:#a98ae8;
+  --font:"Gaegu","Nanum Pen Script","Malgun Gothic","Apple SD Gothic Neo",cursive,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--font);font-size:20px;line-height:1.4}
+button{font-family:inherit;color:inherit;cursor:pointer}
+.book{max-width:480px;margin:12px auto;display:flex;background:var(--paper);border-radius:6px 14px 14px 6px;box-shadow:0 3px 10px rgba(70,50,20,.3);overflow:hidden;min-height:calc(100vh - 24px)}
+.spring{flex:0 0 30px;background:radial-gradient(circle at 50% 50%,#3b3128 0 4px,transparent 4.5px) 0 0/30px 34px repeat-y,linear-gradient(90deg,#efe5cc,#e6d9b9)}
+.page{flex:1;padding:14px 12px 24px 8px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top h1{margin:0;font-size:30px;font-weight:700;text-align:center;flex:1}
+.top h1 small{display:block;font-size:17px;color:var(--soft);font-weight:400}
+.nav{width:48px;height:48px;border:2px solid var(--ink);border-radius:50%;background:transparent;font-size:22px}
+.nav:disabled{opacity:.25}
+.week,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.week div{text-align:center;font-size:17px;color:var(--soft)}
+.week div:first-child{color:#c0504d}
+.cell{aspect-ratio:1/1.15;border:1px dashed var(--line);border-radius:7px;background:transparent;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:19px;line-height:1.1;min-width:0}
+.cell.empty{border:none;pointer-events:none}
+.t2{display:flex;align-items:center;gap:3px;margin-top:3px}
+.dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(74,59,44,.35);display:inline-block}
+.cell .mk{font-size:11px;margin-top:auto;color:var(--soft);white-space:nowrap;max-width:100%;overflow:hidden}
+.cell.sun .n{color:#c0504d}
+.cell.today{outline:2px solid var(--ink);outline-offset:-1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:12px 0 4px;font-size:16px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.hint{text-align:center;color:var(--soft);font-size:16px;margin:4px 0 0}
+.sec{margin-top:18px}
+.sec h2{margin:0 0 8px;font-size:23px;border-bottom:2px solid var(--line)}
+.pv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pv button{aspect-ratio:1;border:4px solid #fff;border-radius:4px;box-shadow:0 1px 3px rgba(70,50,20,.3);background:#eee center/cover;position:relative;padding:0}
+.pv b{position:absolute;left:0;bottom:0;background:rgba(74,59,44,.7);color:#fff;font-size:13px;font-weight:400;padding:0 5px;border-radius:0 4px 0 0}
+.empty-msg{color:var(--soft);font-size:17px;margin:4px 0}
+.hrow{display:flex;gap:6px;margin-bottom:8px}
+.hrow input{flex:1;min-width:0;font:inherit;font-size:19px;color:var(--ink);background:#fffaf0;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;outline:none}
+.hrow button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:transparent;font-size:19px;font-weight:700}
+.hwrap{overflow-x:auto;max-width:100%}
+.ht{border-collapse:collapse;font-size:15px}
+.ht th,.ht td{padding:0;text-align:center;font-weight:400}
+.ht thead th{color:var(--soft);min-width:34px;height:24px}
+.ht .hn{position:sticky;left:0;background:var(--paper);text-align:left;min-width:92px;max-width:92px;font-size:17px;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
+.hx{border:none;background:transparent;color:var(--soft);font-size:14px;padding:6px 4px 6px 0}
+.hc{width:32px;height:32px;margin:1px;border:1.5px dashed var(--line);border-radius:50%;background:transparent;font-size:19px;font-weight:700;color:#c0504d;padding:0}
+.hc.on{border:2px solid #c0504d}
+.overlay{position:fixed;inset:0;background:rgba(60,45,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.overlay.on{display:flex}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px;font-size:26px}
+.sheet h3{margin:14px 0 6px;font-size:19px;color:var(--soft);font-weight:700}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.mood{border:2px solid transparent;border-radius:10px;background:linear-gradient(transparent 25%,var(--c) 25% 90%,transparent 90%);padding:6px 0 4px;font-size:15px;min-height:64px}
+.mood b{display:block;font-size:24px;font-weight:400}
+.mood.sel{border-color:var(--ink);background:var(--c)}
+.todo{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.todo input[type=checkbox]{width:28px;height:28px;accent-color:#7a6a50;flex:none}
+.todo input[type=text]{flex:1;min-width:0;font:inherit;font-size:20px;color:var(--ink);background:transparent;border:none;border-bottom:1.5px solid var(--line);padding:6px 2px;outline:none}
+.todo input.done{text-decoration:line-through;color:var(--soft)}
+.thx{display:block;width:100%;font:inherit;font-size:20px;color:var(--ink);background:transparent;border:none;border-bottom:1.5px solid var(--line);padding:6px 2px;margin-bottom:4px;outline:none}
+.pimg{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:6px;border:6px solid #fff;box-shadow:0 1px 4px rgba(70,50,20,.3);margin-bottom:8px}
+.phbtn{display:flex;gap:8px}
+.phbtn label,.phbtn button{flex:1;min-height:48px;border:2px dashed var(--ink);border-radius:10px;background:transparent;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pick{flex:1;position:relative;min-height:48px;border:2px dashed var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;overflow:hidden}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+textarea{width:100%;height:262px;font:inherit;font-size:20px;color:var(--ink);border:none;outline:none;resize:none;padding:0 6px;line-height:32px;border-radius:6px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px),#fffaf0;background-attachment:local}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btns button{flex:1;min-height:52px;border:2px solid var(--ink);border-radius:12px;background:transparent;font-size:21px;font-weight:700}
+.btns .main{background:var(--ink);color:var(--paper)}
+.saved{text-align:center;font-size:15px;color:var(--soft);min-height:20px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="book">
+  <div class="spring" aria-hidden="true"></div>
+  <div class="page">
+    <div class="top">
+      <button class="nav" id="prev" aria-label="이전 달">◀</button>
+      <h1><small>2027년</small><span id="mt"></span></h1>
+      <button class="nav" id="next" aria-label="다음 달">▶</button>
+    </div>
+    <div class="week"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <p class="hint">날짜를 누르면 그날 일기를 쓸 수 있어요</p>
+
+    <div class="sec">
+      <h2>해빗 트래커</h2>
+      <div class="hrow"><input type="text" id="hin" maxlength="12" placeholder="해빗 이름 (예: 물 마시기)"><button id="hadd">추가</button></div>
+      <div class="hwrap" id="hab"></div>
+      <p class="hint">한 날짜 칸을 누르면 O가 표시돼요 (해빗은 5개까지)</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ov">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h2 id="dt"></h2>
+    <h3>오늘의 기분</h3>
+    <div class="moods" id="moods"></div>
+    <h3>오늘 할 일 (3개까지)</h3>
+    <div id="todos"></div>
+    <h3>감사한 일 3가지</h3>
+    <div id="thanks"></div>
+    <h3>기억하고 싶은 오늘의 순간</h3>
+    <div id="phbox"></div>
+    <div class="phbtn"><div class="pick"><span id="pl">📷 사진 고르기</span><input type="file" id="pf" accept="image/*"></div><button id="prm">사진 지우기</button></div>
+    <h3>오늘의 일기</h3>
+    <textarea id="tx" placeholder="오늘 하루는 어땠나요?"></textarea>
+    <p class="saved" id="sv"></p>
+    <div class="btns">
+      <button id="clr">이 날 지우기</button>
+      <button class="main" id="done">저장하고 닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var KEY="diary2027",KEYH="diary2027habits";
+var MOODS=[
+  {id:5,name:"아주 좋은",face:"😆",c:"var(--m5)"},
+  {id:4,name:"좋은",face:"🙂",c:"var(--m4)"},
+  {id:3,name:"보통",face:"😐",c:"var(--m3)"},
+  {id:2,name:"별로",face:"🙁",c:"var(--m2)"},
+  {id:1,name:"힘듬",face:"😭",c:"var(--m1)"}
+];
+var data={},habits=[];
+try{data=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){data={};}
+try{habits=JSON.parse(localStorage.getItem(KEYH)||"[]")||[];}catch(e){habits=[];}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));document.getElementById("sv").textContent="저장되었어요";}
+  catch(e){document.getElementById("sv").textContent="저장하지 못했어요. 사진이 너무 많거나 저장이 막힌 환경이에요";}
+}
+function saveH(){try{localStorage.setItem(KEYH,JSON.stringify(habits));}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function pad(n){return n<10?"0"+n:""+n;}
+function moodOf(id){for(var i=0;i<MOODS.length;i++){if(MOODS[i].id===id)return MOODS[i];}return null;}
+function blank(){return {mood:null,todos:[{t:"",d:false},{t:"",d:false},{t:"",d:false}],text:"",thanks:["","",""],photo:null};}
+
+var month=0,cur=null;
+var now=new Date();
+if(now.getFullYear()===2027){month=now.getMonth();}
+
+function renderCal(){
+  document.getElementById("mt").textContent=(month+1)+"월";
+  document.getElementById("prev").disabled=month===0;
+  document.getElementById("next").disabled=month===11;
+  var g=document.getElementById("grid");g.innerHTML="";
+  var first=new Date(2027,month,1).getDay();
+  var days=new Date(2027,month+1,0).getDate();
+  for(var i=0;i<first;i++){var e=document.createElement("div");e.className="cell empty";g.appendChild(e);}
+  for(var d=1;d<=days;d++){
+    var key="2027-"+pad(month+1)+"-"+pad(d);
+    var en=data[key];
+    var b=document.createElement("button");
+    b.className="cell";
+    if((first+d-1)%7===0)b.className+=" sun";
+    if(now.getFullYear()===2027&&now.getMonth()===month&&now.getDate()===d)b.className+=" today";
+    var m=en&&moodOf(en.mood);
+    var mk="";
+    if(en){
+      var done=0,all=0;
+      for(var k=0;k<3;k++){if(en.todos[k].t){all++;if(en.todos[k].d)done++;}}
+      if(all)mk+="✓"+done+"/"+all;
+      if(en.text)mk+=(mk?" ":"")+"✎";
+      if(en.photo)mk+=(mk?" ":"")+"📷";
+    }
+    b.innerHTML='<span class="t2"><span class="n">'+d+'</span>'+(m?'<i class="dot" style="background:'+m.c+'"></i>':'')+'</span><span class="mk">'+mk+'</span>';
+    b.setAttribute("aria-label",(month+1)+"월 "+d+"일");
+    (function(k2,dd){b.onclick=function(){openDay(k2,dd);};})(key,d);
+    g.appendChild(b);
+  }
+  renderHabits();
+}
+
+function renderHabits(){
+  var box=document.getElementById("hab");
+  var days=new Date(2027,month+1,0).getDate();
+  if(!habits.length){box.innerHTML='<p class="empty-msg">해빗을 추가해 보세요. 예: 물 2L 마시기, 10분 걷기</p>';return;}
+  var h='<table class="ht"><thead><tr><th class="hn"></th>';
+  for(var d=1;d<=days;d++)h+="<th>"+d+"</th>";
+  h+="</tr></thead><tbody>";
+  habits.forEach(function(hb,i){
+    h+='<tr><th class="hn"><button class="hx" data-x="'+i+'" aria-label="해빗 삭제">✕</button>'+esc(hb.n)+"</th>";
+    for(var d=1;d<=days;d++){
+      var key="2027-"+pad(month+1)+"-"+pad(d),on=hb.d[key];
+      h+='<td><button class="hc'+(on?" on":"")+'" data-i="'+i+'" data-k="'+key+'">'+(on?"O":"")+"</button></td>";
+    }
+    h+="</tr>";
+  });
+  box.innerHTML=h+"</tbody></table>";
+}
+document.getElementById("hab").onclick=function(e){
+  var t=e.target;
+  if(t.getAttribute("data-x")!==null){
+    var i=+t.getAttribute("data-x");
+    if(confirm("‘"+habits[i].n+"’ 해빗을 지울까요? 체크 기록도 함께 지워져요.")){habits.splice(i,1);saveH();renderHabits();}
+  }else if(t.getAttribute("data-k")){
+    var hb=habits[+t.getAttribute("data-i")],k=t.getAttribute("data-k");
+    if(hb.d[k])delete hb.d[k];else hb.d[k]=1;
+    saveH();renderHabits();
+  }
+};
+document.getElementById("hadd").onclick=function(){
+  var x=document.getElementById("hin"),v=x.value.trim();
+  if(!v)return;
+  if(habits.length>=5){alert("해빗은 5개까지 만들 수 있어요");return;}
+  habits.push({n:v,d:{}});x.value="";saveH();renderHabits();
+};
+
+function renderLegend(){
+  var l=document.getElementById("legend");l.innerHTML="";
+  MOODS.forEach(function(m){var s=document.createElement("span");s.style.setProperty("--c",m.c);s.textContent=m.name;l.appendChild(s);});
+}
+
+function openDay(key,d){
+  cur=key;
+  if(!data[key])data[key]=blank();
+  var en=data[key];
+  if(!en.thanks)en.thanks=["","",""];
+  if(en.photo===undefined)en.photo=null;
+  var wd=["일","월","화","수","목","금","토"][new Date(2027,month,d).getDay()];
+  document.getElementById("dt").textContent="2027년 "+(month+1)+"월 "+d+"일 ("+wd+")";
+  document.getElementById("sv").textContent="";
+  renderMoods();renderTodos();renderThanks();renderPhoto();
+  document.getElementById("tx").value=en.text;
+  document.getElementById("ov").className="overlay on";
+}
+function renderMoods(){
+  var box=document.getElementById("moods");box.innerHTML="";
+  MOODS.forEach(function(m){
+    var b=document.createElement("button");
+    b.className="mood"+(data[cur].mood===m.id?" sel":"");
+    b.style.setProperty("--c",m.c);
+    b.innerHTML="<b>"+m.face+"</b>"+m.name;
+    b.onclick=function(){data[cur].mood=(data[cur].mood===m.id?null:m.id);persist();renderMoods();renderCal();};
+    box.appendChild(b);
+  });
+}
+function renderTodos(){
+  var box=document.getElementById("todos");box.innerHTML="";
+  data[cur].todos.forEach(function(t,i){
+    var row=document.createElement("div");row.className="todo";
+    var c=document.createElement("input");c.type="checkbox";c.checked=t.d;
+    var x=document.createElement("input");x.type="text";x.value=t.t;x.placeholder="할 일 "+(i+1);x.maxLength=40;
+    x.className=t.d?"done":"";
+    c.onchange=function(){t.d=c.checked;x.className=t.d?"done":"";persist();renderCal();};
+    x.oninput=function(){t.t=x.value;persist();renderCal();};
+    row.appendChild(c);row.appendChild(x);box.appendChild(row);
+  });
+}
+function renderThanks(){
+  var box=document.getElementById("thanks");box.innerHTML="";
+  data[cur].thanks.forEach(function(t,i){
+    var x=document.createElement("input");x.type="text";x.className="thx";x.value=t;x.placeholder="감사한 일 "+(i+1);x.maxLength=50;
+    x.oninput=function(){data[cur].thanks[i]=x.value;persist();};
+    box.appendChild(x);
+  });
+}
+function renderPhoto(){
+  var box=document.getElementById("phbox");box.innerHTML="";
+  var p=data[cur].photo;
+  if(p){var im=new Image();im.src=p;im.className="pimg";im.alt="오늘의 순간";box.appendChild(im);}
+  document.getElementById("pl").textContent=p?"📷 사진 바꾸기":"📷 사진 고르기";
+  document.getElementById("prm").style.display=p?"":"none";
+}
+document.getElementById("prm").onclick=function(){data[cur].photo=null;persist();renderPhoto();renderCal();};
+document.getElementById("pf").onchange=function(){
+  var f=this.files&&this.files[0];if(!f||!cur)return;
+  var key=cur,rd=new FileReader();
+  rd.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,720/Math.max(im.width,im.height));
+      var c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      data[key].photo=c.toDataURL("image/jpeg",0.72);
+      persist();renderPhoto();renderCal();
+    };
+    im.src=rd.result;
+  };
+  rd.readAsDataURL(f);this.value="";
+};
+document.getElementById("tx").oninput=function(){data[cur].text=this.value;persist();renderCal();};
+function closeSheet(){
+  var en=data[cur];
+  if(en&&!en.mood&&!en.text&&!en.todos[0].t&&!en.todos[1].t&&!en.todos[2].t&&!en.photo&&!en.thanks.join("")){delete data[cur];persist();}
+  document.getElementById("ov").className="overlay";
+  cur=null;renderCal();
+}
+document.getElementById("done").onclick=closeSheet;
+document.getElementById("clr").onclick=function(){
+  if(confirm("이 날의 기록을 모두 지울까요?")){delete data[cur];persist();document.getElementById("ov").className="overlay";cur=null;renderCal();}
+};
+document.getElementById("ov").onclick=function(e){if(e.target===this&&cur)closeSheet();};
+document.getElementById("prev").onclick=function(){if(month>0){month--;renderCal();}};
+document.getElementById("next").onclick=function(){if(month<11){month++;renderCal();}};
+renderLegend();renderCal();
+</script>
+</body>
+</html>
