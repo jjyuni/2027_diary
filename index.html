@@ -34,6 +34,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .t2{display:flex;align-items:center;gap:3px;margin-top:3px}
 .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(74,59,44,.35);display:inline-block}
 .cell .mk{font-size:11px;margin-top:auto;color:var(--soft);white-space:nowrap;max-width:100%;overflow:hidden}
+.th{flex:1;width:100%;min-height:0;margin-top:2px;border-radius:4px;background:#eee center/cover no-repeat}
 .cell.sun .n{color:#c0504d}
 .cell.today{outline:2px solid var(--ink);outline-offset:-1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;margin:12px 0 4px;font-size:16px}
@@ -175,9 +176,9 @@ function renderCal(){
       for(var k=0;k<3;k++){if(en.todos[k].t){all++;if(en.todos[k].d)done++;}}
       if(all)mk+="✓"+done+"/"+all;
       if(en.text)mk+=(mk?" ":"")+"✎";
-      if(en.photo)mk+=(mk?" ":"")+"📷";
     }
     b.innerHTML='<span class="t2"><span class="n">'+d+'</span>'+(m?'<i class="dot" style="background:'+m.c+'"></i>':'')+'</span><span class="mk">'+mk+'</span>';
+    if(en&&en.photo){var th=document.createElement("span");th.className="th";th.style.backgroundImage='url("'+en.photo+'")';b.insertBefore(th,b.lastChild);}
     b.setAttribute("aria-label",(month+1)+"월 "+d+"일");
     (function(k2,dd){b.onclick=function(){openDay(k2,dd);};})(key,d);
     g.appendChild(b);
